@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { products } from "../src/config/site.ts";
 import { TEST_EMAIL, TEST_SITE, TEST_WHATSAPP } from "./constants";
-import { expectCaption, fillQuote, hasWebGL, open, pick, quoteDialog, storyTo, watchErrors } from "./helpers";
+import { expectCaption, fillQuote, hasWebGL, installFrameLog, open, pick, quoteDialog, storyTo, watchErrors } from "./helpers";
 
 test.describe("SEO and platform", () => {
   test("one h1, title, canonical and Open Graph", async ({ page }) => {
@@ -267,16 +267,41 @@ test.describe("hero 3D stand", () => {
     await page.goto("/");
     test.skip(!(await hasWebGL(page)), "WebGL unavailable in this browser build");
     const stage = page.locator("#top canvas").locator("xpath=ancestor::div[contains(@class,'transition-opacity')][1]");
-    await expect(stage).toHaveCSS("opacity", "1");
-    const t = await page.evaluate(() => ({
-      frame: performance.getEntriesByName("tt:hero:first-frame")[0]?.startTime ?? -1,
-      max: (window as unknown as { __fallbackMax: number }).__fallbackMax,
-    }));
-    expect(t.frame).toBeGreaterThan(0);
-    expect(t.max).toBe(0);
-    // The headline and CTAs are server-rendered and usable without waiting for the scene.
+    // First load, a normal reload, then a reload that bypasses the HTTP cache.
+    // The init script re-runs on each navigation, so every load is sampled from its first frame.
+    const cdp = test.info().project.name.includes("chromium") ? await page.context().newCDPSession(page) : null;
+    for (const load of ["first", "reload", "hard reload"]) {
+      if (load === "hard reload") await cdp?.send("Network.setCacheDisabled", { cacheDisabled: true });
+      if (load !== "first") await page.reload();
+      await expect(stage, load).toHaveCSS("opacity", "1");
+      const t = await page.evaluate(() => ({
+        frame: performance.getEntriesByName("tt:hero:first-frame")[0]?.startTime ?? -1,
+        max: (window as unknown as { __fallbackMax: number }).__fallbackMax,
+      }));
+      expect(t.frame, load).toBeGreaterThan(0);
+      expect(t.max, `illustration shown before the 3D stand (${load})`).toBe(0);
+      // The live stand animates: it keeps drawing frames (it sways while on screen).
+      await page.evaluate(installFrameLog);
+      const frames = await page.evaluate(async () => {
+        const log = (window as unknown as { __frames: { hero: number[] } }).__frames.hero;
+        const n = log.length;
+        await new Promise((r) => setTimeout(r, 600));
+        return log.length - n;
+      });
+      expect(frames, `hero stand animates (${load})`).toBeGreaterThan(10);
+    }
+    // The headline and both CTAs are server-rendered and usable without waiting for the scene.
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: "See how it works" }).first()).toBeEnabled();
+    await expect(page.locator("#top").getByRole("link", { name: "Get a quote" })).toBeEnabled();
+    await expect(page.locator("#top").getByRole("link", { name: "See how it works" })).toBeEnabled();
+  });
+
+  test("the illustration is hidden by the server markup itself, not a separate stylesheet rule", async ({ request }) => {
+    // A dev server serving a stylesheet older than its JS (and browsers without the `scripting`
+    // media query) showed the flat stand on every reload while the hero hid it only through CSS.
+    const html = await (await request.get("/")).text();
+    const fallback = html.match(/<div class="([^"]*\bstage-fallback\b[^"]*)"/);
+    expect(fallback?.[1].split(" ")).toContain("opacity-0");
   });
 
   test("falls back to the illustration if the 3D scene cannot start, and the page stays up", async ({ page }) => {
@@ -308,7 +333,8 @@ test.describe("hero 3D stand", () => {
     test.use({ javaScriptEnabled: false });
     test("shows the illustration", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator("#top .stage-fallback")).toHaveCSS("opacity", "1");
+      await expect(page.locator("#top [data-noscript-stage] svg")).toBeVisible();
+      await expect(page.locator("#top").getByRole("link", { name: "Get a quote" })).toBeVisible();
     });
   });
 });

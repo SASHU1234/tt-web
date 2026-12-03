@@ -25,7 +25,7 @@ Probe pitfalls already hit here: `html { scroll-behavior: smooth }` makes `scrol
 - **Canvas never created during continuous scroll.** R3F's default `resize` routes react-use-measure's ResizeObserver through a 50 ms scroll debounce. Every `<Canvas>` takes `resize={CANVAS_RESIZE}` from `capability.ts`.
 - **Mid-scroll shader compile.** `compileAsync` (in `Warmup`) only walks visible objects, so anything mounted with `visible={false}` compiles on first show. Check long-task offsets in the probe before blaming this.
 - **Below-the-fold contexts stealing story frames.** Create them with `useNearViewport(ref, enabled, margin, true)`, which waits for a scroll pause.
-- **Hero reveal.** `FirstFrame` fires after three's frame counter moves (`addAfterEffect`). Never use rAF-count guesses. The illustration is hidden by CSS (`.stage-fallback`, `@media (scripting: enabled)`) and shown only for no WebGL or failure.
+- **Hero reveal.** `FirstFrame` fires after three's frame counter moves (`addAfterEffect`). Never use rAF-count guesses. The illustration is hidden by an `opacity-0` class in the server markup and shown only for no WebGL or failure. No-JS visitors get a `<noscript>` copy. Don't move the hiding into a separate stylesheet rule or a `scripting` media query: a dev server serving stale CSS, or a browser without that query, then shows the flat stand on every reload.
 - **Context creation failure.** Pass `gl={createRenderer(...)}` and wrap the scene in `SceneBoundary`. A sync throw from three escapes boundaries and takes down the page. An async renderer adds about 300 ms (Suspense throttle), so `createRenderer` stays synchronous on success.
 
 ## Before tuning quality

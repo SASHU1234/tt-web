@@ -27,8 +27,13 @@ const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
 /**
  * Hero 3D boundary. On WebGL browsers the stage stays empty (same size) until the live stand has
- * drawn its first frame, then fades in; the flat illustration never flashes first. The illustration
- * is shown without JavaScript (CSS `scripting` media query), without WebGL, and if the scene fails.
+ * drawn its first frame, then fades in; the flat illustration never shows first. The illustration
+ * appears without WebGL and if the scene fails; without JavaScript a <noscript> copy shows instead.
+ *
+ * The illustration is hidden by a utility class in the markup, not by a separate stylesheet rule
+ * or the `scripting` media query: when that rule was missing (a dev server serving CSS older than
+ * the JS) or unsupported (Safari < 17, Chrome < 120), the flat stand showed on every reload until
+ * the 3D frame replaced it.
  */
 export function ProductStage({ variant = "nfc", className = "" }: { variant?: ProductId; className?: string }) {
   const hydrated = useHydrated();
@@ -39,15 +44,16 @@ export function ProductStage({ variant = "nfc", className = "" }: { variant?: Pr
   const fallback = hydrated && (!webgl || status === "failed");
   return (
     <div className={`relative ${className}`}>
-      {/* Kept in the accessibility tree (opacity, not visibility): it names what the canvas shows.
-          Also hidden explicitly once the 3D is up, for browsers without the `scripting` media query
-          (it would show through the transparent canvas). */}
-      <div
-        className={`stage-fallback absolute inset-0 ${status === "ready" ? "opacity-0" : ""}`}
-        data-show={fallback ? "" : undefined}
-      >
+      {/* Kept in the accessibility tree (opacity, not visibility): it names what the canvas shows. */}
+      <div className={`stage-fallback absolute inset-0 transition-opacity duration-300 ease-out ${fallback ? "" : "opacity-0"}`}>
         <StandIllustration variant={variant} className="size-full p-[12%]" />
       </div>
+      <noscript>
+        {/* Only parsed without JavaScript, where the copy above is never revealed. */}
+        <div className="absolute inset-0" data-noscript-stage aria-hidden>
+          <StandIllustration variant={variant} className="size-full p-[12%]" />
+        </div>
+      </noscript>
       {webgl && status !== "failed" && (
         <div className={`absolute inset-0 transition-opacity duration-300 ease-out ${status === "ready" ? "" : "opacity-0"}`}>
           <SceneBoundary onError={onError}>
