@@ -93,7 +93,9 @@ function Cinematic() {
   // pixels, so a #hash target or a reload's restored scroll would land in the wrong place.
   // Re-apply the intended position against the final layout, and remember it on the way out.
   useLayoutEffect(() => {
-    history.scrollRestoration = "manual";
+    // Not `history.scrollRestoration = "manual"`: ScrollTrigger writes back the value it saw at import
+    // ("auto") after every refresh, which would hand reloads back to the browser's pixel restore.
+    ScrollTrigger.clearScrollMemory("manual");
     const nav = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
     const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (target) target.scrollIntoView({ behavior: "instant" });
