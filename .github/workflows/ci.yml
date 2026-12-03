@@ -39,7 +39,9 @@ jobs:
       - name: Asset ingestion checks (public/)
         run: node scripts/check-assets.mjs
       - run: npm run lint
-      - run: npx tsc --noEmit
+      # PageProps/LayoutProps are generated globals; a clean checkout has no .next/types until typegen runs.
+      - name: Type check
+        run: npx next typegen && npx tsc --noEmit
       - run: npm test
       - run: npm run check:clearance
       - run: npm run build
