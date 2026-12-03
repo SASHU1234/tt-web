@@ -16,11 +16,25 @@ export const hasWebGL = (page: Page) =>
 
 /** Scrolls the story to normalised progress p and waits for the 0.6 s scrub to settle. */
 export async function storyTo(page: Page, p: number, settle = 1500) {
-  await page.evaluate((p) => {
+  // Let any wheel/keyboard scroll animation finish first: an instant jump does not cancel one in flight.
+  await page.evaluate(async () => {
+    for (let last = NaN, still = 0; still < 3; ) {
+      await new Promise((r) => setTimeout(r, 100));
+      still = scrollY === last ? still + 1 : 0;
+      last = scrollY;
+    }
+  });
+  const target = await page.evaluate((p) => {
     const s = document.querySelector<HTMLElement>("#how-it-works")!;
-    window.scrollTo(0, s.offsetTop + p * (s.offsetHeight - window.innerHeight));
+    const y = Math.round(s.offsetTop + p * (s.offsetHeight - window.innerHeight));
+    // The site sets `scroll-behavior: smooth` on <html>, so a plain scrollTo() animates. On a slow runner a
+    // ScrollTrigger refresh can stop that animation part-way and the test then runs at the wrong position.
+    window.scrollTo({ top: y, behavior: "instant" });
+    return y;
   }, p);
   await page.waitForTimeout(settle);
+  const y = await page.evaluate(() => scrollY);
+  expect(Math.abs(y - target), `story scroll moved from ${target} to ${y} while settling`).toBeLessThanOrEqual(2);
 }
 
 /** Story section height in units of 100svh (the small viewport height browsers use for svh). Runs in the page. */
