@@ -14,25 +14,33 @@ export const hasWebGL = (page: Page) =>
     return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
   });
 
-/** Scrolls the story to normalised progress p and waits for the 0.6 s scrub to settle. */
+/**
+ * Scrolls the story to normalised progress p and waits for the 0.6 s scrub to settle.
+ *
+ * The site sets `scroll-behavior: smooth` on <html>, so scrollTo() animates like a user's jump. On a slow runner that
+ * animation can stop part-way (busy main thread, a ScrollTrigger refresh), and every later step then runs at the wrong
+ * position. So the scroll is re-issued until the page is there, and the position is checked again after settling.
+ */
 export async function storyTo(page: Page, p: number, settle = 1500) {
-  // Let any wheel/keyboard scroll animation finish first: an instant jump does not cancel one in flight.
-  await page.evaluate(async () => {
-    for (let last = NaN, still = 0; still < 3; ) {
-      await new Promise((r) => setTimeout(r, 100));
-      still = scrollY === last ? still + 1 : 0;
-      last = scrollY;
-    }
-  });
-  const target = await page.evaluate((p) => {
-    const s = document.querySelector<HTMLElement>("#how-it-works")!;
-    const y = Math.round(s.offsetTop + p * (s.offsetHeight - window.innerHeight));
-    // The site sets `scroll-behavior: smooth` on <html>, so a plain scrollTo() animates. On a slow runner a
-    // ScrollTrigger refresh can stop that animation part-way and the test then runs at the wrong position.
-    window.scrollTo({ top: y, behavior: "instant" });
-    return y;
-  }, p);
-  await page.waitForTimeout(settle);
+  const started = Date.now();
+  let target = NaN;
+  let at = NaN;
+  await expect
+    .poll(
+      async () => {
+        ({ target, at } = await page.evaluate((p) => {
+          const s = document.querySelector<HTMLElement>("#how-it-works")!;
+          const y = Math.round(s.offsetTop + p * (s.offsetHeight - window.innerHeight));
+          if (Math.abs(scrollY - y) > 2) window.scrollTo(0, y);
+          return { target: y, at: scrollY };
+        }, p));
+        return Math.abs(at - target) <= 2;
+      },
+      { message: `story scroll did not reach progress ${p}`, timeout: 15_000 },
+    )
+    .toBe(true);
+  // Same total wait as a plain scrollTo + settle, but never less than the scrub needs after arriving.
+  await page.waitForTimeout(Math.max(800, settle - (Date.now() - started)));
   const y = await page.evaluate(() => scrollY);
   expect(Math.abs(y - target), `story scroll moved from ${target} to ${y} while settling`).toBeLessThanOrEqual(2);
 }
