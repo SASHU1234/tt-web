@@ -6,7 +6,8 @@ import type { Group } from "three";
 import type { ProductId } from "@/config/site";
 import { Stand } from "./Stand";
 import { Studio } from "./Studio";
-import { Warmup } from "./Warmup";
+import { Warmup, createRenderer } from "./Warmup";
+import { CANVAS_RESIZE } from "./capability";
 
 /** Eases each stand toward the requested yaw; renders only while moving (demand frameloop). */
 function Turntable({ variant, yaw }: { variant: ProductId; yaw: RefObject<number> }) {
@@ -53,10 +54,11 @@ export default function ShowcaseScene({
   return (
     <Canvas
       style={{ position: "absolute", inset: 0 }}
+      resize={CANVAS_RESIZE}
       frameloop={warm ? "demand" : "never"}
       dpr={[1, 1.75]}
       camera={{ position: [0, 1.05, 5.1], fov: 30 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={createRenderer({ antialias: true, alpha: true })}
       onCreated={({ camera, invalidate: inv }) => {
         camera.lookAt(0, 0.8, 0);
         invalidate.current = inv;

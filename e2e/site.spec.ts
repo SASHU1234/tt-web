@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { products } from "../src/config/site.ts";
 import { TEST_EMAIL, TEST_SITE, TEST_WHATSAPP } from "./constants";
-import { fillQuote, open, pick, quoteDialog, storyTo, watchErrors } from "./helpers";
+import { expectCaption, fillQuote, hasWebGL, open, pick, quoteDialog, storyTo, watchErrors } from "./helpers";
 
 test.describe("SEO and platform", () => {
   test("one h1, title, canonical and Open Graph", async ({ page }) => {
@@ -251,6 +251,68 @@ test.describe("contact surfaces", () => {
   });
 });
 
+test.describe("hero 3D stand", () => {
+  test("is the first product visual: revealed after its first frame, no illustration first", async ({ page }) => {
+    // Sample the illustration's opacity every animation frame from the very start of the load.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __fallbackMax: number };
+      w.__fallbackMax = 0;
+      const tick = () => {
+        const el = document.querySelector("#top .stage-fallback");
+        if (el) w.__fallbackMax = Math.max(w.__fallbackMax, Number(getComputedStyle(el).opacity));
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.goto("/");
+    test.skip(!(await hasWebGL(page)), "WebGL unavailable in this browser build");
+    const stage = page.locator("#top canvas").locator("xpath=ancestor::div[contains(@class,'transition-opacity')][1]");
+    await expect(stage).toHaveCSS("opacity", "1");
+    const t = await page.evaluate(() => ({
+      frame: performance.getEntriesByName("tt:hero:first-frame")[0]?.startTime ?? -1,
+      max: (window as unknown as { __fallbackMax: number }).__fallbackMax,
+    }));
+    expect(t.frame).toBeGreaterThan(0);
+    expect(t.max).toBe(0);
+    // The headline and CTAs are server-rendered and usable without waiting for the scene.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See how it works" }).first()).toBeEnabled();
+  });
+
+  test("falls back to the illustration if the 3D scene cannot start, and the page stays up", async ({ page }) => {
+    // The capability probe gets a context; the scene's own canvas does not.
+    await page.addInitScript(() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      let calls = 0;
+      // @ts-expect-error test override
+      HTMLCanvasElement.prototype.getContext = function (type: string, ...a: unknown[]) {
+        if (/webgl/i.test(type) && calls++ >= 1) return null;
+        return orig.call(this, type, ...(a as []));
+      };
+    });
+    await open(page, "/");
+    await expect(page.locator("#top .stage-fallback")).toHaveCSS("opacity", "1");
+    await expect(page.locator("#top canvas")).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "NFC stand illustration" }).first()).toBeVisible();
+    // The story's canvas fails the same way: captions keep working, nothing else breaks.
+    if (await page.evaluate(() => !matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      await storyTo(page, 0.25);
+      await expectCaption(page, 1);
+    }
+    await page.locator("#products").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  });
+
+  test.describe("without JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+    test("shows the illustration", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator("#top .stage-fallback")).toHaveCSS("opacity", "1");
+    });
+  });
+});
+
 test.describe("fallbacks", () => {
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
@@ -258,6 +320,12 @@ test.describe("fallbacks", () => {
       await open(page, "/");
       await expect(page.getByRole("heading", { name: "From a tap to a review page in seconds." })).toBeVisible();
       await expect(page.locator("#how-it-works canvas")).toHaveCount(0);
+    });
+    test("still shows the (still) 3D hero stand where WebGL works", async ({ page }) => {
+      await open(page, "/");
+      test.skip(!(await hasWebGL(page)), "WebGL unavailable in this browser build");
+      await expect(page.locator("#top canvas")).toHaveCount(1);
+      await expect(page.locator("#top .stage-fallback")).toHaveCSS("opacity", "0");
     });
   });
 
@@ -275,6 +343,7 @@ test.describe("fallbacks", () => {
     await page.waitForTimeout(1000);
     await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.getByRole("img", { name: /stand illustration/ }).first()).toBeAttached();
+    await expect(page.locator("#top .stage-fallback")).toHaveCSS("opacity", "1");
     await page.getByRole("link", { name: "Get a quote" }).first().click();
     await fillQuote(quoteDialog(page), "NFC Only", "1");
     await expect(quoteDialog(page).getByRole("link", { name: "Send via WhatsApp" })).toHaveAttribute("href", /wa\.me/);

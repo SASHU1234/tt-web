@@ -1,18 +1,27 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { products } from "@/config/site";
 import { useCinematic, useNearViewport } from "../capability";
+import { SceneBoundary } from "../SceneBoundary";
 import { CAPTIONS, captionOpacity } from "./timeline";
 import { track } from "@/lib/analytics";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const StoryCanvas = dynamic(() => import("./StoryCanvas"), { ssr: false });
+const StoryCanvas = dynamic(
+  () => {
+    performance.mark("tt:story:chunk-start");
+    return import("./StoryCanvas").then((m) => {
+      performance.measure("tt:story:chunk", "tt:story:chunk-start");
+      return m;
+    });
+  },
+  { ssr: false },
+);
 
 const ANCHOR_KEY = "scroll-anchor";
 type Anchor = { id: string; dy?: number; p?: number };
@@ -50,7 +59,9 @@ function restoreAnchor() {
 function Cinematic() {
   const section = useRef<HTMLElement>(null);
   const progress = useRef({ p: 0 });
-  const invalidate = useRef<() => void>(() => {});
+  // Renders the 3D scene now (set by StoryCanvas once its shaders are compiled).
+  const render = useRef<() => void>(() => {});
+  const onCanvasReady = useCallback((fn: () => void) => void (render.current = fn), []);
   const captions = useRef<(HTMLElement | null)[]>([]);
   const labels = useRef<(HTMLElement | null)[]>([]);
   // The WebGL scene is created one viewport before the section arrives, not during page load.
@@ -71,7 +82,7 @@ function Cinematic() {
           el.style.opacity = String(o);
           el.style.transform = `translateY(${(1 - o) * 14}px)`;
         });
-        invalidate.current();
+        render.current();
       };
       apply();
       gsap.to(progress.current, {
@@ -111,13 +122,10 @@ function Cinematic() {
     >
       <div className="sticky top-0 h-svh overflow-hidden">
         {near && (
-          <StoryCanvas
-            progress={progress}
-            labels={labels}
-            onReady={(fn) => {
-              invalidate.current = fn;
-            }}
-          />
+          // If WebGL can't start, the captions still tell the story.
+          <SceneBoundary>
+            <StoryCanvas progress={progress} labels={labels} onReady={onCanvasReady} />
+          </SceneBoundary>
         )}
 
         <div className="page pointer-events-none relative h-full">

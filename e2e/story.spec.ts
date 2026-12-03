@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { expectCaption, hasWebGL, storyTo, svhRatio, visibleCaption, watchErrors } from "./helpers";
+import { expectCaption, hasWebGL, installFrameLog, storyTo, svhRatio, timedStoryScroll, visibleCaption, watchErrors } from "./helpers";
 
 // Captions are driven by the same progress value as the 3D scene, so they are a reliable
 // DOM-level probe of the timeline position. Index → caption: 0 Meet · 1 Bring · 2 Tap · 3 Offers · 4 Direct path.
@@ -111,6 +111,24 @@ test("WebGL context loss does not break scrolling or captions", async ({ page })
   await storyTo(page, 0.25);
   await expectCaption(page, 1);
   expect(errors.filter((e) => !/context lost|CONTEXT_LOST/i.test(e))).toEqual([]);
+});
+
+test("the 3D scene draws on every animation frame while scrolling", async ({ page }) => {
+  await page.evaluate(installFrameLog);
+  await page.waitForFunction(() => performance.getEntriesByName("tt:story:first-frame").length > 0);
+  const r = await timedStoryScroll(page, 0.05, 0.45, 2000);
+  // Rendering is driven from GSAP's tick: one frame per animation frame, not every other one
+  // (the old invalidate() path drew at half the display rate).
+  expect(r.frames / r.rafs).toBeGreaterThan(0.8);
+});
+
+test("a canvas created mid-scroll starts drawing before the scrolling stops", async ({ page }) => {
+  // Fresh load, then scroll continuously from above the story into it, without pausing.
+  await page.addInitScript(installFrameLog);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const r = await timedStoryScroll(page, -0.1, 0.4, 4000);
+  expect(r.sizedWhileScrolling).toBe(true);
+  expect(r.frames).toBeGreaterThan(30);
 });
 
 test("the section never traps the user", async ({ page }) => {

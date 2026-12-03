@@ -1,7 +1,7 @@
 // Lab performance probe. Usage: node scripts/perf.mjs <label> [baseUrl]
 // Instruments WebGL in the page (draw calls, texture uploads, contexts) and records
 // load metrics, frame timing during a scripted scroll through the story, and JS heap.
-// Numbers are lab measurements on this machine â€” not real-user Core Web Vitals.
+// Numbers are lab measurements on this machine Ã¢â‚¬â€ not real-user Core Web Vitals.
 import { chromium } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 
@@ -27,6 +27,13 @@ const instrument = () => {
       if (!orig) continue;
       proto[fn] = function (...a) {
         P.draws++;
+        // One rendered frame per synchronous render of the story canvas (first draw in a task).
+        const c = this.canvas;
+        if (c && !c.__inFrame && c.closest?.("#how-it-works")) {
+          c.__inFrame = true;
+          P.storyFrames = (P.storyFrames ?? 0) + 1;
+          queueMicrotask(() => (c.__inFrame = false));
+        }
         return orig.apply(this, a);
       };
     }
@@ -99,9 +106,10 @@ const scroll = await page.evaluate(async () => {
   const draws = [];
   let last = performance.now();
   let lastDraws = P.draws;
+  const story0 = P.storyFrames ?? 0;
   const N = 360;
   for (let i = 0; i <= N; i++) {
-    scrollTo(0, start + (i / N) * range);
+    scrollTo({ top: start + (i / N) * range, behavior: "instant" }); // the page sets scroll-behavior: smooth
     const t = await new Promise(requestAnimationFrame);
     frames.push(t - last);
     draws.push(P.draws - lastDraws);
@@ -114,6 +122,8 @@ const scroll = await page.evaluate(async () => {
   const avg = frames.reduce((a, b) => a + b, 0) / frames.length;
   return {
     frames: frames.length,
+    // Browser callbacks vs frames the story canvas actually rendered (see also scripts/perf-frames.mjs).
+    storyCanvasFrames: (P.storyFrames ?? 0) - story0,
     avgFrameMs: +avg.toFixed(2),
     p95FrameMs: +sorted[Math.floor(sorted.length * 0.95)].toFixed(2),
     maxFrameMs: +sorted[sorted.length - 1].toFixed(2),
@@ -126,7 +136,7 @@ const scroll = await page.evaluate(async () => {
 // Idle cost: draw calls per second with the page parked on the hero, then on the story.
 const idle = async (y) =>
   page.evaluate(async (y) => {
-    scrollTo(0, y === "story" ? document.querySelector("#how-it-works").offsetTop + 200 : 0);
+    scrollTo({ top: y === "story" ? document.querySelector("#how-it-works").offsetTop + 200 : 0, behavior: "instant" });
     await new Promise((r) => setTimeout(r, 1500));
     const d0 = window.__perf.draws;
     await new Promise((r) => setTimeout(r, 2000));
@@ -141,7 +151,7 @@ const memory = await page.evaluate(async () => {
   for (let k = 0; k < 5; k++)
     for (const dir of [1, -1])
       for (let i = 0; i <= 60; i++) {
-        scrollTo(0, dir === 1 ? (i / 60) * H : H - (i / 60) * H);
+        scrollTo({ top: dir === 1 ? (i / 60) * H : H - (i / 60) * H, behavior: "instant" });
         await new Promise(requestAnimationFrame);
       }
   await new Promise((r) => setTimeout(r, 1500));

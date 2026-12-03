@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
 import { StandIllustration } from "./StandIllustration";
 import { useNearViewport, useWebGL } from "./capability";
+import { SceneBoundary } from "./SceneBoundary";
 
 const LineupScene = dynamic(() => import("./LineupScene"), { ssr: false });
 
@@ -22,7 +23,9 @@ export function LineupStill({ className = "" }: { className?: string }) {
       </div>
       {near && (
         <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "" : "opacity-0"}`}>
-          <LineupScene onReady={() => setReady(true)} />
+          <SceneBoundary>
+            <LineupScene onReady={() => setReady(true)} />
+          </SceneBoundary>
         </div>
       )}
     </div>

@@ -7,6 +7,7 @@ import { RotateCcw, RotateCw, Undo2 } from "lucide-react";
 import { findProduct, type ProductId } from "@/config/site";
 import { StandIllustration } from "@/components/three/StandIllustration";
 import { useNearViewport, useWebGL } from "@/components/three/capability";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
 
 const ShowcaseScene = dynamic(() => import("@/components/three/ShowcaseScene"), { ssr: false });
 
@@ -22,7 +23,8 @@ export function ProductViewer({ variant, className = "" }: { variant: ProductId;
   const photo = product.media[0];
   const webgl = useWebGL();
   const viewer = useRef<HTMLDivElement>(null);
-  const near = useNearViewport(viewer, webgl);
+  // Waits for a scroll pause: this canvas is created while the user is still inside the story above.
+  const near = useNearViewport(viewer, webgl, "100% 0px", true);
   const [ready, setReady] = useState(false);
   const yaw = useRef(REST);
   const invalidate = useRef<() => void>(() => {});
@@ -66,14 +68,16 @@ export function ProductViewer({ variant, className = "" }: { variant: ProductId;
               className={`absolute inset-0 size-full p-[14%] transition-opacity duration-500 ${ready ? "opacity-0" : ""}`}
             />
             {near && (
-              <ShowcaseScene
-                variant={variant}
-                yaw={yaw}
-                onReady={(fn) => {
-                  invalidate.current = fn;
-                  requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
-                }}
-              />
+              <SceneBoundary>
+                <ShowcaseScene
+                  variant={variant}
+                  yaw={yaw}
+                  onReady={(fn) => {
+                    invalidate.current = fn;
+                    requestAnimationFrame(() => requestAnimationFrame(() => setReady(true)));
+                  }}
+                />
+              </SceneBoundary>
             )}
           </>
         ) : photo ? (

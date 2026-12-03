@@ -96,6 +96,18 @@ summary {
   animation-delay: var(--d, 0ms);
 }
 
+/* Hero stage fallback (ProductStage). With JavaScript the stage stays empty, at its reserved size,
+   until the live 3D stand has drawn its first frame; the illustration only appears when WebGL is
+   missing or fails. Without JavaScript the media query doesn't match and it shows as is. */
+.stage-fallback {
+  transition: opacity 300ms var(--ease-out);
+}
+@media (scripting: enabled) {
+  .stage-fallback:not([data-show]) {
+    opacity: 0;
+  }
+}
+
 @utility page {
   @apply mx-auto w-full max-w-page px-gutter;
 }

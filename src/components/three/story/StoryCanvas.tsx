@@ -16,7 +16,8 @@ import {
 import { Stand } from "../Stand";
 import { Phone } from "../Phone";
 import { Studio } from "../Studio";
-import { Warmup } from "../Warmup";
+import { FirstFrame, Warmup, createRenderer } from "../Warmup";
+import { CANVAS_RESIZE } from "../capability";
 import { drawScreen } from "../artwork";
 import { CARD_NORMAL, CARD_Q, TAP, createPose, pose, type Pose } from "./timeline";
 
@@ -123,6 +124,23 @@ function Rig({ progress, labels }: { progress: Progress; labels: RefObject<(HTML
   );
 }
 
+/**
+ * Hands the scroll driver a function that renders this canvas synchronously. The driver calls it
+ * from GSAP's ticker (inside requestAnimationFrame), so each progress update is drawn in the same
+ * frame. Going through invalidate() instead let R3F schedule its own requestAnimationFrame: with
+ * GSAP's tick interleaved, R3F drew only every other frame, 30 fps on a 60 Hz display (docs/perf).
+ * Renders for other reasons (resize, web font loaded) still go through invalidate().
+ */
+function Driver({ warm, onReady }: { warm: boolean; onReady: (render: () => void) => void }) {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    if (!warm) return;
+    onReady(() => advance(performance.now()));
+    return () => onReady(() => {});
+  }, [warm, advance, onReady]);
+  return null;
+}
+
 export default function StoryCanvas({
   progress,
   labels,
@@ -130,7 +148,7 @@ export default function StoryCanvas({
 }: {
   progress: Progress;
   labels: RefObject<(HTMLElement | null)[]>;
-  onReady: (invalidate: () => void) => void;
+  onReady: (render: () => void) => void;
 }) {
   const mobile = typeof window !== "undefined" && window.innerWidth < 768;
   const [warm, setWarm] = useState(false);
@@ -138,18 +156,18 @@ export default function StoryCanvas({
   return (
     <Canvas
       style={{ position: "absolute", inset: 0 }}
+      resize={CANVAS_RESIZE}
       dpr={mobile ? [1, 1.5] : [1, 1.75]}
       frameloop={warm ? "demand" : "never"}
       camera={{ fov: 30, near: 0.1, far: 50, position: [0, 1, 6] }}
-      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      onCreated={({ invalidate }) => {
-        onReady(invalidate);
-        invalidate();
-      }}
+      gl={createRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" })}
+      onCreated={() => performance.mark("tt:story:created")}
       aria-hidden
     >
       <Rig progress={progress} labels={labels} />
-      <Warmup onDone={onWarm} />
+      <Warmup onDone={onWarm} name="story" />
+      <FirstFrame name="story" />
+      <Driver warm={warm} onReady={onReady} />
     </Canvas>
   );
 }

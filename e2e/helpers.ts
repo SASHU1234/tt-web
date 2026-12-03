@@ -45,6 +45,64 @@ export async function expectCaption(page: Page, index: number) {
 
 
 
+type FrameLog = { hero: number[]; story: number[] };
+
+/**
+ * Records a timestamp for each WebGL frame drawn into the hero (#top) or story (#how-it-works)
+ * canvas: the first draw call in a task (a render is synchronous). Runs in the page; pass it to
+ * page.addInitScript or page.evaluate. Patches the prototypes, so it also sees existing contexts.
+ */
+export function installFrameLog() {
+  const w = window as unknown as { __frames?: FrameLog };
+  if (w.__frames) return;
+  const log: FrameLog = (w.__frames = { hero: [], story: [] });
+  type Ctx = { canvas: HTMLCanvasElement & { __busy?: boolean } };
+  for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype] as unknown as Record<string, (...a: unknown[]) => unknown>[]) {
+    for (const fn of ["drawElements", "drawArrays"]) {
+      const orig = proto[fn];
+      proto[fn] = function (this: Ctx, ...a: unknown[]) {
+        const c = this.canvas;
+        if (c && !c.__busy) {
+          c.__busy = true;
+          const key = c.closest("#top") ? "hero" : c.closest("#how-it-works") ? "story" : null;
+          if (key) log[key].push(performance.now());
+          queueMicrotask(() => (c.__busy = false));
+        }
+        return orig.apply(this, a);
+      };
+    }
+  }
+}
+
+/**
+ * Scrolls the story from progress `from` to `to` over `ms`, positioned by elapsed time (instant
+ * jumps each animation frame, as a continuous scroll would). Returns the requestAnimationFrame
+ * count and the story canvas frames drawn in that window.
+ */
+export const timedStoryScroll = (page: Page, from: number, to: number, ms: number) =>
+  page.evaluate(
+    ({ from, to, ms }) =>
+      new Promise<{ rafs: number; frames: number; sizedWhileScrolling: boolean }>((done) => {
+        const log = (window as unknown as { __frames: FrameLog }).__frames;
+        const n0 = log.story.length;
+        const t0 = performance.now();
+        let rafs = 0;
+        let sized = false;
+        const step = (t: number) => {
+          rafs++;
+          const u = Math.min(1, (t - t0) / ms);
+          const s = document.querySelector<HTMLElement>("#how-it-works")!; // re-query: hydration swaps it
+          window.scrollTo({ top: s.offsetTop + (from + (to - from) * u) * (s.offsetHeight - innerHeight), behavior: "instant" });
+          const c = s.querySelector("canvas");
+          sized ||= !!c && c.width > 300; // R3F sized the drawing buffer (300×150 is the HTML default)
+          if (u < 1) requestAnimationFrame(step);
+          else done({ rafs, frames: log.story.length - n0, sizedWhileScrolling: sized });
+        };
+        requestAnimationFrame(step);
+      }),
+    { from, to, ms },
+  );
+
 /** Navigate and wait until the page is hydrated and its lazy chunks have loaded. */
 export async function open(page: Page, url: string) {
   await page.goto(url);

@@ -4,7 +4,8 @@ import { Canvas } from "@react-three/fiber";
 import { useCallback, useState } from "react";
 import { Stand } from "./Stand";
 import { Studio } from "./Studio";
-import { Warmup } from "./Warmup";
+import { Warmup, createRenderer } from "./Warmup";
+import { CANVAS_RESIZE } from "./capability";
 
 /** Static two-stand still: renders on mount and resize only (demand frameloop, no animation). */
 export default function LineupScene({ onReady }: { onReady: () => void }) {
@@ -16,10 +17,11 @@ export default function LineupScene({ onReady }: { onReady: () => void }) {
   return (
     <Canvas
       style={{ position: "absolute", inset: 0 }}
+      resize={CANVAS_RESIZE}
       frameloop={warm ? "demand" : "never"}
       dpr={[1, 1.75]}
       camera={{ position: [0, 1.1, 6.2], fov: 26 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={createRenderer({ antialias: true, alpha: true })}
       onCreated={({ camera }) => {
         camera.lookAt(0, 0.72, 0);
       }}

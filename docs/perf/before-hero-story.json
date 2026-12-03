@@ -1,0 +1,800 @@
+{
+  "label": "before-hero-story",
+  "date": "2026-12-03T19:53:19.479Z",
+  "browser": "Chromium 159.0.8154.6 (Playwright headless shell)",
+  "base": "http://localhost:3100",
+  "profiles": {
+    "desktop": {
+      "environment": "1440x900, DPR 1, no throttling",
+      "cold": {
+        "marks": {},
+        "firstPaint": 716,
+        "fcp": 716,
+        "lcp": 1644,
+        "cls": 0,
+        "domContentLoaded": 346,
+        "load": 406,
+        "heroCanvasMount": 1094,
+        "heroFirstDraw": 1228,
+        "heroVisibleStart": 1656,
+        "heroVisibleFull": 2106,
+        "illustrationMaxOpacity": 1,
+        "illustrationLastVisible": 1956,
+        "tbt": 553,
+        "longTasks": [
+          "267+76",
+          "460+312",
+          "1174+308",
+          "1574+57"
+        ]
+      },
+      "gpu": {
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "dpr": 1
+      },
+      "reload": {
+        "marks": {},
+        "firstPaint": 88,
+        "fcp": 88,
+        "lcp": 644,
+        "cls": 0,
+        "domContentLoaded": 54,
+        "load": 86,
+        "heroCanvasMount": 423,
+        "heroFirstDraw": 501,
+        "heroVisibleStart": 643,
+        "heroVisibleFull": 1093,
+        "illustrationMaxOpacity": 0.99,
+        "illustrationLastVisible": 943,
+        "tbt": 76,
+        "longTasks": [
+          "479+75",
+          "561+71",
+          "643+80"
+        ]
+      },
+      "coldEntryAfterFirstFrame": null,
+      "coldEntry": {
+        "scrollStartMs": 229,
+        "mountMs": 675,
+        "firstDrawMs": 3418,
+        "marks": {},
+        "storyCanvas": {
+          "windowMs": 3012,
+          "frames": 0,
+          "fps": 0,
+          "minFpsPerFullSecond": 0,
+          "perSecond": [
+            0,
+            0,
+            0
+          ],
+          "p95GapMs": null,
+          "maxGapMs": null,
+          "gapsOver33": 0,
+          "gapsOver50": 0,
+          "longestGapsMs": []
+        },
+        "browserCallbacks": {
+          "frames": 170,
+          "fps": 56.4,
+          "p95GapMs": 16.8,
+          "maxGapMs": 116.7
+        },
+        "longTasks": [
+          "113@11"
+        ]
+      },
+      "slowDown": {
+        "storyCanvas": {
+          "windowMs": 8011,
+          "frames": 240,
+          "fps": 30,
+          "minFpsPerFullSecond": 30,
+          "perSecond": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "p95GapMs": 34.3,
+          "maxGapMs": 35.3,
+          "gapsOver33": 88,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            35.3,
+            35.1,
+            35.1
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 481,
+          "fps": 60,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "fastUp": {
+        "storyCanvas": {
+          "windowMs": 2002,
+          "frames": 59,
+          "fps": 29.5,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30
+          ],
+          "p95GapMs": 35,
+          "maxGapMs": 51.9,
+          "gapsOver33": 26,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            51.9,
+            35.2,
+            35
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 121,
+          "fps": 60.5,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "fastDown": {
+        "storyCanvas": {
+          "windowMs": 2015,
+          "frames": 60,
+          "fps": 29.8,
+          "minFpsPerFullSecond": 30,
+          "perSecond": [
+            30,
+            30
+          ],
+          "p95GapMs": 34.4,
+          "maxGapMs": 34.6,
+          "gapsOver33": 25,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            34.6,
+            34.5,
+            34.4
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 121,
+          "fps": 60,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "reversals": {
+        "storyCanvas": {
+          "windowMs": 4006,
+          "frames": 119,
+          "fps": 29.7,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30,
+            30,
+            30
+          ],
+          "p95GapMs": 35,
+          "maxGapMs": 55.5,
+          "gapsOver33": 46,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            55.5,
+            35.1,
+            35.1
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 241,
+          "fps": 60.2,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "stopGo": {
+        "storyCanvas": {
+          "windowMs": 4014,
+          "frames": 119,
+          "fps": 29.6,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30,
+            30,
+            30
+          ],
+          "p95GapMs": 34.5,
+          "maxGapMs": 64.4,
+          "gapsOver33": 50,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            64.4,
+            35,
+            35
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 241,
+          "fps": 60,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "wheel": {
+        "storyCanvas": {
+          "windowMs": 1541,
+          "frames": 45,
+          "fps": 29.2,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29
+          ],
+          "p95GapMs": 35.2,
+          "maxGapMs": 55.3,
+          "gapsOver33": 19,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            55.3,
+            35.4,
+            35.2
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 93,
+          "fps": 60.4,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": []
+      }
+    },
+    "mobile": {
+      "environment": "Emulated Pixel 7 (412x839, DPR 2.625, touch), no CPU throttling",
+      "cold": {
+        "marks": {},
+        "firstPaint": 160,
+        "fcp": 160,
+        "lcp": 160,
+        "cls": 0,
+        "domContentLoaded": 173,
+        "load": 173,
+        "heroCanvasMount": 531,
+        "heroFirstDraw": 654,
+        "heroVisibleStart": 809,
+        "heroVisibleFull": 1243,
+        "illustrationMaxOpacity": 1,
+        "illustrationLastVisible": 1093,
+        "tbt": 64,
+        "longTasks": [
+          "607+114"
+        ]
+      },
+      "gpu": {
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "dpr": 2.625
+      },
+      "reload": {
+        "marks": {},
+        "firstPaint": 64,
+        "fcp": 64,
+        "lcp": 64,
+        "cls": 0,
+        "domContentLoaded": 33,
+        "load": 61,
+        "heroCanvasMount": 401,
+        "heroFirstDraw": 490,
+        "heroVisibleStart": 651,
+        "heroVisibleFull": 1101,
+        "illustrationMaxOpacity": 1,
+        "illustrationLastVisible": 951,
+        "tbt": 86,
+        "longTasks": [
+          "464+81",
+          "551+84",
+          "651+71"
+        ]
+      },
+      "coldEntryAfterFirstFrame": null,
+      "coldEntry": {
+        "scrollStartMs": 196,
+        "mountMs": 538,
+        "firstDrawMs": 3380,
+        "marks": {},
+        "storyCanvas": {
+          "windowMs": 3012,
+          "frames": 0,
+          "fps": 0,
+          "minFpsPerFullSecond": 0,
+          "perSecond": [
+            0,
+            0,
+            0
+          ],
+          "p95GapMs": null,
+          "maxGapMs": null,
+          "gapsOver33": 0,
+          "gapsOver50": 0,
+          "longestGapsMs": []
+        },
+        "browserCallbacks": {
+          "frames": 181,
+          "fps": 60.1,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": []
+      },
+      "slowDown": {
+        "storyCanvas": {
+          "windowMs": 8005,
+          "frames": 240,
+          "fps": 30,
+          "minFpsPerFullSecond": 30,
+          "perSecond": [
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30,
+            30
+          ],
+          "p95GapMs": 34.9,
+          "maxGapMs": 35.5,
+          "gapsOver33": 88,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            35.5,
+            35.2,
+            35.2
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 481,
+          "fps": 60.1,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "fastUp": {
+        "storyCanvas": {
+          "windowMs": 2016,
+          "frames": 59,
+          "fps": 29.3,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30
+          ],
+          "p95GapMs": 34.6,
+          "maxGapMs": 65.3,
+          "gapsOver33": 26,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            65.3,
+            35,
+            34.6
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 121,
+          "fps": 60,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "fastDown": {
+        "storyCanvas": {
+          "windowMs": 2000,
+          "frames": 60,
+          "fps": 30,
+          "minFpsPerFullSecond": 30,
+          "perSecond": [
+            30,
+            30
+          ],
+          "p95GapMs": 34.6,
+          "maxGapMs": 35.1,
+          "gapsOver33": 23,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            35.1,
+            35,
+            35
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 121,
+          "fps": 60.5,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "reversals": {
+        "storyCanvas": {
+          "windowMs": 4015,
+          "frames": 119,
+          "fps": 29.6,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30,
+            30,
+            30
+          ],
+          "p95GapMs": 34.6,
+          "maxGapMs": 66.6,
+          "gapsOver33": 42,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            66.6,
+            35.2,
+            35
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 241,
+          "fps": 60,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "stopGo": {
+        "storyCanvas": {
+          "windowMs": 4016,
+          "frames": 120,
+          "fps": 29.9,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30,
+            31,
+            30
+          ],
+          "p95GapMs": 34.3,
+          "maxGapMs": 67.7,
+          "gapsOver33": 44,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            67.7,
+            35.1,
+            35
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 241,
+          "fps": 60,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "wheel": {
+        "storyCanvas": {
+          "windowMs": 1389,
+          "frames": 35,
+          "fps": 25.2,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29
+          ],
+          "p95GapMs": 54.4,
+          "maxGapMs": 200.1,
+          "gapsOver33": 15,
+          "gapsOver50": 2,
+          "longestGapsMs": [
+            200.1,
+            54.4,
+            35.3
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 84,
+          "fps": 60.5,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": []
+      }
+    },
+    "mobile-4x": {
+      "environment": "Emulated Pixel 7 with 4x CPU throttling (CDP)",
+      "cold": {
+        "marks": {},
+        "firstPaint": 384,
+        "fcp": 384,
+        "lcp": 384,
+        "cls": 0,
+        "domContentLoaded": 116,
+        "load": 594,
+        "heroCanvasMount": 1273,
+        "heroFirstDraw": 1556,
+        "heroVisibleStart": 1998,
+        "heroVisibleFull": 2448,
+        "illustrationMaxOpacity": 1,
+        "illustrationLastVisible": 2298,
+        "tbt": 901,
+        "longTasks": [
+          "113+235",
+          "379+156",
+          "691+120",
+          "861+53",
+          "962+145",
+          "1351+415",
+          "1802+127"
+        ]
+      },
+      "gpu": {
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "dpr": 2.625
+      },
+      "reload": {
+        "marks": {},
+        "firstPaint": 196,
+        "fcp": 196,
+        "lcp": 196,
+        "cls": 0,
+        "domContentLoaded": 240,
+        "load": 280,
+        "heroCanvasMount": 749,
+        "heroFirstDraw": 909,
+        "heroVisibleStart": 1276,
+        "heroVisibleFull": 1726,
+        "illustrationMaxOpacity": 1,
+        "illustrationLastVisible": 1576,
+        "tbt": 235,
+        "longTasks": [
+          "112+68",
+          "830+261",
+          "1169+56"
+        ]
+      },
+      "coldEntryAfterFirstFrame": null,
+      "coldEntry": {
+        "scrollStartMs": 615,
+        "mountMs": 1304,
+        "firstDrawMs": 4089,
+        "marks": {},
+        "storyCanvas": {
+          "windowMs": 3014,
+          "frames": 0,
+          "fps": 0,
+          "minFpsPerFullSecond": 0,
+          "perSecond": [
+            0,
+            0,
+            0
+          ],
+          "p95GapMs": null,
+          "maxGapMs": null,
+          "gapsOver33": 0,
+          "gapsOver50": 0,
+          "longestGapsMs": []
+        },
+        "browserCallbacks": {
+          "frames": 164,
+          "fps": 54.4,
+          "p95GapMs": 16.8,
+          "maxGapMs": 133.3
+        },
+        "longTasks": [
+          "122@96",
+          "53@280",
+          "145@394"
+        ]
+      },
+      "slowDown": {
+        "storyCanvas": {
+          "windowMs": 8016,
+          "frames": 240,
+          "fps": 29.9,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30,
+            30,
+            30,
+            30,
+            30,
+            31,
+            30
+          ],
+          "p95GapMs": 35,
+          "maxGapMs": 36.6,
+          "gapsOver33": 103,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            36.6,
+            35.5,
+            35.4
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 481,
+          "fps": 60,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "fastUp": {
+        "storyCanvas": {
+          "windowMs": 2014,
+          "frames": 59,
+          "fps": 29.3,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30
+          ],
+          "p95GapMs": 34.4,
+          "maxGapMs": 47.9,
+          "gapsOver33": 24,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            47.9,
+            35.1,
+            34.4
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 121,
+          "fps": 60.1,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "fastDown": {
+        "storyCanvas": {
+          "windowMs": 2016,
+          "frames": 60,
+          "fps": 29.8,
+          "minFpsPerFullSecond": 30,
+          "perSecond": [
+            30,
+            30
+          ],
+          "p95GapMs": 34.3,
+          "maxGapMs": 35,
+          "gapsOver33": 26,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            35,
+            34.8,
+            34.7
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 121,
+          "fps": 60,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "reversals": {
+        "storyCanvas": {
+          "windowMs": 4015,
+          "frames": 119,
+          "fps": 29.6,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30,
+            30,
+            30
+          ],
+          "p95GapMs": 35.1,
+          "maxGapMs": 48.7,
+          "gapsOver33": 52,
+          "gapsOver50": 0,
+          "longestGapsMs": [
+            48.7,
+            35.4,
+            35.1
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 241,
+          "fps": 60,
+          "p95GapMs": 16.8,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "stopGo": {
+        "storyCanvas": {
+          "windowMs": 4016,
+          "frames": 119,
+          "fps": 29.6,
+          "minFpsPerFullSecond": 29,
+          "perSecond": [
+            29,
+            30,
+            30,
+            29
+          ],
+          "p95GapMs": 34.7,
+          "maxGapMs": 66.9,
+          "gapsOver33": 46,
+          "gapsOver50": 1,
+          "longestGapsMs": [
+            66.9,
+            35.2,
+            35
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 241,
+          "fps": 60,
+          "p95GapMs": 16.7,
+          "maxGapMs": 16.8
+        },
+        "longTasks": [],
+        "idleFramesPerSecondAfter": 0
+      },
+      "wheel": {
+        "storyCanvas": {
+          "windowMs": 1405,
+          "frames": 35,
+          "fps": 24.9,
+          "minFpsPerFullSecond": 28,
+          "perSecond": [
+            28
+          ],
+          "p95GapMs": 52.8,
+          "maxGapMs": 199.9,
+          "gapsOver33": 17,
+          "gapsOver50": 2,
+          "longestGapsMs": [
+            199.9,
+            52.8,
+            49.4
+          ]
+        },
+        "browserCallbacks": {
+          "frames": 83,
+          "fps": 59.1,
+          "p95GapMs": 16.7,
+          "maxGapMs": 33.3
+        },
+        "longTasks": []
+      }
+    }
+  }
+}
