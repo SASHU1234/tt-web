@@ -1,0 +1,42 @@
+{
+  "label": "security-after",
+  "date": "2026-11-26T06:24:39.434Z",
+  "browser": "Chromium 159.0.8154.6 (Playwright, headless)",
+  "viewport": "1440x900, no network/CPU throttling, localhost production build",
+  "load": {
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "domContentLoaded": 293,
+    "loadEvent": 343,
+    "lcp": 748,
+    "cls": 0,
+    "tbt": 667,
+    "longTasks": 3,
+    "heapMB": 12.8,
+    "transferKB": 585,
+    "byTypeKB": {
+      "font": 53,
+      "document": 18,
+      "stylesheet": 10,
+      "script": 496,
+      "fetch": 7
+    }
+  },
+  "scroll": {
+    "frames": 360,
+    "avgFrameMs": 16.67,
+    "p95FrameMs": 16.7,
+    "maxFrameMs": 16.8,
+    "over33ms": 0,
+    "avgDrawsPerFrame": 13,
+    "maxDrawsPerFrame": 13
+  },
+  "idleHeroDrawsPerSec": 780,
+  "idleStoryDrawsPerSec": 0,
+  "memory": {
+    "heapAfter5PassesMB": 12.8,
+    "contexts": 4,
+    "textureUploadMBLevel0": 16.7
+  },
+  "maxInteractionMs": 72,
+  "wallMs": 33333
+}

@@ -1,0 +1,90 @@
+# Quality and security gates. Third-party actions are pinned to full commit SHAs (tag in the comment);
+# Dependabot keeps them current. No secrets are used by any job.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      # No dependency needs an install script (verified by scripts/supply-chain.mjs), so none may run.
+      - run: npm ci --ignore-scripts
+      - name: Registry signatures and provenance
+        run: npm audit signatures
+      - name: Known vulnerabilities (fails on high/critical)
+        run: npm audit --audit-level=high
+      - name: Lockfile provenance + OSV.dev
+        run: node scripts/supply-chain.mjs
+      - name: Secret scan (source, docs, config)
+        run: npx --yes secretlint@14.1.0 --maskSecrets "src/**/*" "e2e/**/*" "tests/**/*" "scripts/**/*" "docs/**/*" "public/**/*" "*.ts" "*.mjs" "*.json" "*.md" ".env.example" ".github/**/*"
+      - name: Asset ingestion checks (public/)
+        run: node scripts/check-assets.mjs
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run check:clearance
+      - run: npm run build
+      - name: Secret scan (client bundles)
+        run: |
+          mkdir -p bundle-scan && cp -r .next/static bundle-scan/
+          npx --yes secretlint@14.1.0 --maskSecrets "bundle-scan/**/*.js"
+      - name: SBOM (CycloneDX, production dependencies)
+        run: npm sbom --sbom-format cyclonedx --omit dev > sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          retention-days: 30
+
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium firefox webkit
+      # Builds two private copies with test-only contact details; no real contact data or secrets.
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high

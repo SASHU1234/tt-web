@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+/* Design tokens. Components use only these (via Tailwind theme names). */
+@theme {
+  --color-bg: #080808;
+  --color-bg-2: #111111;
+  --color-surface: #171717;
+  --color-fg: #f5f5f5;
+  --color-fg-muted: #a1a1aa;
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-accent: #4285f4;
+  --color-paper: #f3f2ee;
+  --color-paper-2: #e9e7e1;
+  --color-ink: #0b0b0b;
+  --color-ink-muted: #57534e;
+  --color-ink-line: rgb(11 11 11 / 0.12);
+  --color-danger: #b42318;
+  --color-whatsapp: #1f7a4d;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-display: clamp(2.75rem, 1.4rem + 5.6vw, 7.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.045em;
+  --text-title: clamp(2rem, 1.3rem + 2.8vw, 4.25rem);
+  --text-title--line-height: 1;
+  --text-title--letter-spacing: -0.035em;
+  --text-lead: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3125rem);
+  --text-lead--line-height: 1.5;
+
+  --spacing-gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --spacing-section: clamp(5rem, 3rem + 8vw, 11rem);
+  --container-page: 88rem;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  background: var(--color-bg);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+a,
+button,
+summary {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hero entrance — content is visible by default; animation only enhances. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+.rise {
+  animation: rise 800ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+@utility page {
+  @apply mx-auto w-full max-w-page px-gutter;
+}
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 text-[0.9375rem] font-medium transition-[background-color,border-color,color,transform] duration-200 ease-out active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 disabled:active:translate-y-0;
+}
+@utility icon-btn {
+  @apply inline-flex min-h-10 min-w-10 items-center justify-center rounded-md text-current transition-[background-color,opacity] duration-150 hover:bg-ink/6 disabled:opacity-35 disabled:hover:bg-transparent;
+}
+@utility field {
+  @apply block min-h-12 w-full rounded-md border border-ink-line bg-white/70 px-4 text-base text-ink transition-[border-color,background-color] duration-150 placeholder:text-ink-muted/70 hover:border-ink/35 focus:border-ink focus:bg-white aria-invalid:border-danger;
+}
+@utility btn-primary {
+  @apply btn bg-fg text-ink hover:bg-white;
+}
+@utility btn-ghost {
+  @apply btn border border-line text-fg hover:border-fg/40;
+}
+@utility btn-ink {
+  @apply btn bg-ink text-paper hover:bg-black;
+}
+@utility label {
+  @apply font-mono text-xs tracking-wide;
+}
+
+/* Quote dialog: modal sheet, page behind does not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+dialog[open].sheet {
+  animation: sheet-in 220ms var(--ease-out);
+}
+dialog.sheet::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
