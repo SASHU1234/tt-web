@@ -8,7 +8,7 @@ import { readFile } from "node:fs/promises";
 const lock = JSON.parse(await readFile(new URL("../package-lock.json", import.meta.url), "utf8"));
 const pkgs = Object.entries(lock.packages)
   .filter(([path]) => path.startsWith("node_modules/"))
-  .map(([path, p]) => ({ name: path.slice(path.lastIndexOf("node_modules/") + 13), ...p }));
+  .map(([path, p]) => ({ path, name: path.slice(path.lastIndexOf("node_modules/") + 13), ...p }));
 
 let failed = false;
 const fail = (msg) => {
@@ -16,8 +16,19 @@ const fail = (msg) => {
   console.error("FAIL", msg);
 };
 
-const foreign = pkgs.filter((p) => !p.link && !String(p.resolved).startsWith("https://registry.npmjs.org/"));
-const noIntegrity = pkgs.filter((p) => !p.link && !/^sha(256|384|512)-/.test(p.integrity ?? ""));
+const fromRegistry = (p) => String(p.resolved).startsWith("https://registry.npmjs.org/");
+const hasIntegrity = (p) => /^sha(256|384|512)-/.test(p.integrity ?? "");
+// A bundled dependency (inBundle) ships inside its parent's tarball, so the lockfile gives it no
+// resolved URL or integrity of its own. It is covered by the parent's hash, so it passes only when
+// the package that bundles it does (checked up the chain). It is still queried on OSV.dev below.
+const verifiedVia = (p, ok) => {
+  if (!p.inBundle) return ok(p);
+  const parentPath = p.path.slice(0, p.path.lastIndexOf("/node_modules/"));
+  const parent = lock.packages[parentPath];
+  return Boolean(parent) && verifiedVia({ path: parentPath, ...parent }, ok);
+};
+const foreign = pkgs.filter((p) => !p.link && !verifiedVia(p, fromRegistry));
+const noIntegrity = pkgs.filter((p) => !p.link && !verifiedVia(p, hasIntegrity));
 if (foreign.length) fail(`${foreign.length} packages not resolved from registry.npmjs.org: ${foreign.map((p) => p.name).join(", ")}`);
 if (noIntegrity.length) fail(`${noIntegrity.length} packages without an integrity hash: ${noIntegrity.map((p) => p.name).join(", ")}`);
 
